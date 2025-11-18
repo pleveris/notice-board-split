@@ -26,5 +26,14 @@ services:
         resource: '../src/Controller'
         tags: ['controller.service_arguments']
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    App\Service\Notification\EmailNotifier:
+        tags: ['app.notifier']
+
+    App\Service\Notification\SmsNotifier:
+        tags: ['app.notifier']
+
+    App\Service\Notification\NotifierRegistry:
+        arguments:
+            $notifiers: !tagged_iterator app.notifier
+
+    App\Service\Notification\NotifierFactory: ~
