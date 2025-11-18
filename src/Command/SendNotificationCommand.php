@@ -42,13 +42,14 @@ final class SendNotificationCommand extends Command
         $groupId = (int)$input->getArgument('groupId');
         $channel = $input->getArgument('channel');
 
-        $users = $this->userRepo->getUsersByGroup($groupId);
         $post  = $this->postRepo->getLatestPost();
 
         if (!$post) {
             $output->writeln('<error>No posts found.</error>');
             return Command::FAILURE;
         }
+
+        $users = $this->userRepo->getUsersByGroup($groupId);
 
         $message = sprintf("A new post titled '%s' has been published.", $post->getTitle());
 
