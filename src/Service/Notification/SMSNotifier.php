@@ -6,9 +6,14 @@ namespace App\Service\Notification;
 
 use App\Entity\User;
 
-final class SMSNotifier
+final class SMSNotifier implements NotifierInterface
 {
-    public function notify(User $user, string $message): void
+    public function getChannel(): string
+    {
+        return 'SMS';
+    }
+
+    public function notify(User $user, string $message, array $context = []): void
     {
         $phone = $user->getPhone();
 
@@ -16,6 +21,6 @@ final class SMSNotifier
             return;
         }
 
-        // For demlo purpases no implementation; it would require dealing with SMS sending providers
+        // For demo purpases no implementation; it would require dealing with SMS sending providers
     }
 }

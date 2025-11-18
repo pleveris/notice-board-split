@@ -7,8 +7,7 @@ namespace App\Command;
 use App\Repository\PostRepository;
 use App\Repository\UserRepository;
 use App\Service\PostService;
-use App\Service\Notification\EmailNotifier;
-use App\Service\Notification\SMSNotifier;
+use App\Service\Notification\NotifierFactory;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -24,8 +23,7 @@ final class SendNotificationCommand extends Command
     public function __construct(
         private readonly PostRepository $postRepo,
         private readonly UserRepository $userRepo,
-        private readonly EmailNotifier $emailNotifier,
-        private readonly SMSNotifier $smsNotifier,
+        private readonly NotifierFactory $notifier,
     ) {
         parent::__construct();
     }
@@ -53,12 +51,10 @@ final class SendNotificationCommand extends Command
 
         $message = sprintf("A new post titled '%s' has been published.", $post->getTitle());
 
+        $notifier = $this->notifier->forChannel($channel);
+
         foreach ($users as $user) {
-            match ($channel) {
-                'email' => $this->emailNotifier->notify($user, 'New post', $message),
-                'sms'   => $this->smsNotifier->notify($user, $message),
-                default => throw new \InvalidArgumentException('Unknown channel: '.$channel),
-            };
+            $notifier->notify($user, $message, ['subject' => 'New post notification']);
         }
 
         $output->writeln(sprintf('Notifications sent to group %d via %s.', $groupId, $channel));

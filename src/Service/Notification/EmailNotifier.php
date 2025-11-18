@@ -8,11 +8,16 @@ use App\Entity\User;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
-final class EmailNotifier
+final class EmailNotifier implements NotifierInterface
 {
     public function __construct(private MailerInterface $mailer) {}
 
-    public function notify(User $user, string $subject, string $message): void
+    public function getChannel(): string
+    {
+        return 'email';
+    }
+
+    public function notify(User $user, string $message, array $context = []): void
     {
         if (!$user->getEmail()) {
             return;
@@ -20,7 +25,7 @@ final class EmailNotifier
 
         $email = (new Email())
             ->to($user->getEmail())
-            ->subject($subject)
+            ->subject(array_key_exists('subject', $context) ? $context['subject'] : '(No Subject)')
             ->text($message);
 
         $this->mailer->send($email);
